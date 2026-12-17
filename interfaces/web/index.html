@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IASS | Intelligent Agent Simulation</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e8edf7;background:#0b1120}
+*{box-sizing:border-box}body{margin:0}header{padding:28px max(22px,calc((100% - 1100px)/2));background:#111b30;border-bottom:1px solid #26344d}
+h1{margin:0;font-size:25px}header p{color:#9eacc4;margin:8px 0 0}
+main{max-width:1100px;margin:28px auto;padding:0 20px}
+.tabs{display:flex;gap:10px;margin-bottom:18px}.tabs button{width:auto}
+.panel{background:#121d31;border:1px solid #293953;border-radius:14px;padding:22px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 18px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;color:#aebbd0;font-size:13px;margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #354765;background:#0b1425;color:#edf2fb;font:inherit}
+textarea{min-height:150px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
+button{padding:11px 17px;border:0;border-radius:8px;background:#4c7cf3;color:white;font-weight:650;cursor:pointer}
+button:hover{background:#3868dd}.tabs button{background:#263650}.tabs button.active{background:#4c7cf3}
+.actions{margin-top:16px;display:flex;gap:10px;align-items:center}
+#status{color:#aebbd0;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101e;border:1px solid #263650;border-radius:9px;padding:16px;color:#c8d8f5;max-height:520px;overflow:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.metric{background:#0b1425;padding:14px;border-radius:9px}.metric small{display:block;color:#9eacc4}.metric strong{display:block;font-size:22px;margin-top:5px}
+.hidden{display:none}.hint{font-size:12px;color:#9eacc4;margin-top:8px}
+@media(max-width:650px){.fields{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}header{padding:22px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Intelligent Agent Simulation System</h1>
+<p>Explore intelligent agent architectures, vacuum environments, and destination search.</p>
+</header>
+<main>
+<div class="tabs">
+<button id="vacuumTab" class="active" onclick="showPanel('vacuum')">Vacuum Agents</button>
+<button id="searchTab" onclick="showPanel('search')">Destination Search</button>
+</div>
+
+<section id="vacuumPanel" class="panel">
+<h2>Vacuum Cleaner Simulation</h2>
+<div class="fields">
+<div><label for="agent">Agent architecture</label>
+<select id="agent">
+<option value="simple">Simple Reflex</option>
+<option value="model">Model-Based Reflex</option>
+<option value="goal">Goal-Based</option>
+<option value="utility">Utility-Based</option>
+<option value="learning">Learning Agent (Q-Learning)</option>
+</select></div>
+<div><label for="maxSteps">Maximum steps</label><input id="maxSteps" type="number" min="1" value="100"></div>
+</div>
+<label for="vacuumJSON" style="margin-top:15px">Environment configuration (JSON)</label>
+<textarea id="vacuumJSON">{
+  "dirt": {"A": true, "B": true, "C": false},
+  "connections": {
+    "A": {"right": "B"},
+    "B": {"left": "A", "right": "C"},
+    "C": {"left": "B"}
+  },
+  "start_room": "A"
+}</textarea>
+<p class="hint">Set each room's dirt value to true or false. Connections use up, down, left, or right.</p>
+<div class="actions"><button onclick="runVacuum()">Run vacuum simulation</button><span id="vacuumStatus"></span></div>
+</section>
+
+<section id="searchPanel" class="panel hidden">
+<h2>Destination Search Simulation</h2>
+<div class="fields">
+<div><label for="algorithm">Search algorithm</label>
+<select id="algorithm"><option value="bfs">Breadth-First Search (BFS)</option><option value="dfs">Depth-First Search (DFS)</option></select></div>
+<div><label for="dimensions">Grid dimensions</label><input id="dimensions" value="5,5"></div>
+<div><label for="start">Start position (x,y)</label><input id="start" value="0,0"></div>
+<div><label for="goal">Goal position (x,y)</label><input id="goal" value="4,4"></div>
+</div>
+<label for="obstacles" style="margin-top:15px">Obstacles (one x,y position per line)</label>
+<textarea id="obstacles">1,0
+1,1
+1,2</textarea>
+<div class="actions"><button onclick="runSearch()">Run destination search</button><span id="searchStatus"></span></div>
+</section>
+
+<section class="panel">
+<h2>Simulation results</h2>
+<div id="metrics" class="metrics hidden">
+<div class="metric"><small>Agent / Algorithm</small><strong id="metricAgent">—</strong></div>
+<div class="metric"><small>Steps</small><strong id="metricSteps">—</strong></div>
+<div class="metric"><small>Total reward</small><strong id="metricReward">—</strong></div>
+</div>
+<div id="summary" class="hint">Run a simulation to view its results here.</div>
+<pre id="output">Waiting for a simulation...</pre>
+</section>
+</main>
+<script>
+function showPanel(which){
+ document.getElementById('vacuumPanel').classList.toggle('hidden',which!=='vacuum');
+ document.getElementById('searchPanel').classList.toggle('hidden',which!=='search');
+ document.getElementById('vacuumTab').classList.toggle('active',which==='vacuum');
+ document.getElementById('searchTab').classList.toggle('active',which==='search');
+}
+function position(value){
+ const parts=value.split(',').map(v=>Number(v.trim()));
+ if(parts.length!==2||parts.some(v=>!Number.isInteger(v)))throw new Error('Positions must use integer x,y values.');
+ return {x:parts[0],y:parts[1]};
+}
+function displayResult(data){
+ document.getElementById('metrics').classList.remove('hidden');
+ document.getElementById('metricAgent').textContent=data.agent_name||data.algorithm||'—';
+ document.getElementById('metricSteps').textContent=(data.steps||[]).length;
+ document.getElementById('metricReward').textContent=data.total_reward;
+ document.getElementById('summary').textContent=data.message+' Completed: '+data.completed+'. Successful: '+data.successful+'.';
+ document.getElementById('output').textContent=JSON.stringify(data,null,2);
+}
+async function post(path,payload,statusId){
+ const status=document.getElementById(statusId);status.textContent='Running...';
+ try{
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Request failed');
+  displayResult(data);status.textContent='Finished';
+ }catch(error){status.textContent='Error';document.getElementById('summary').textContent=error.message;document.getElementById('output').textContent=error.message;}
+}
+function runVacuum(){
+ try{
+  const config=JSON.parse(document.getElementById('vacuumJSON').value);
+  config.agent=document.getElementById('agent').value;
+  config.max_steps=Number(document.getElementById('maxSteps').value);
+  post('/api/vacuum/run',config,'vacuumStatus');
+ }catch(error){document.getElementById('vacuumStatus').textContent=error.message;}
+}
+function runSearch(){
+ try{
+  const dimensions=document.getElementById('dimensions').value.split(',').map(Number);
+  if(dimensions.length!==2||dimensions.some(v=>!Number.isInteger(v)))throw new Error('Dimensions must be width,height.');
+  const obstacles=document.getElementById('obstacles').value.split('\n').map(v=>v.trim()).filter(Boolean).map(position);
+  post('/api/search/run',{width:dimensions[0],height:dimensions[1],start:position(document.getElementById('start').value),goal:position(document.getElementById('goal').value),obstacles,algorithm:document.getElementById('algorithm').value},'searchStatus');
+ }catch(error){document.getElementById('searchStatus').textContent=error.message;}
+}
+</script>
+</body>
+</html>
