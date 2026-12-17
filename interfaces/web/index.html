@@ -1,56 +1,371 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IASS | Intelligent Agent Simulation</title>
+<meta name="theme-color" content="#090807">
+<title>IASS — Intelligent Agent Simulation System</title>
+
 <style>
-:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e8edf7;background:#0b1120}
-*{box-sizing:border-box}body{margin:0}header{padding:28px max(22px,calc((100% - 1100px)/2));background:#111b30;border-bottom:1px solid #26344d}
-h1{margin:0;font-size:25px}header p{color:#9eacc4;margin:8px 0 0}
-main{max-width:1100px;margin:28px auto;padding:0 20px}
-.tabs{display:flex;gap:10px;margin-bottom:18px}.tabs button{width:auto}
-.panel{background:#121d31;border:1px solid #293953;border-radius:14px;padding:22px;margin-bottom:18px}
-h2{font-size:19px;margin:0 0 18px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label{display:block;color:#aebbd0;font-size:13px;margin-bottom:7px}
-input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #354765;background:#0b1425;color:#edf2fb;font:inherit}
-textarea{min-height:150px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
-button{padding:11px 17px;border:0;border-radius:8px;background:#4c7cf3;color:white;font-weight:650;cursor:pointer}
-button:hover{background:#3868dd}.tabs button{background:#263650}.tabs button.active{background:#4c7cf3}
-.actions{margin-top:16px;display:flex;gap:10px;align-items:center}
-#status{color:#aebbd0;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101e;border:1px solid #263650;border-radius:9px;padding:16px;color:#c8d8f5;max-height:520px;overflow:auto}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
-.metric{background:#0b1425;padding:14px;border-radius:9px}.metric small{display:block;color:#9eacc4}.metric strong{display:block;font-size:22px;margin-top:5px}
-.hidden{display:none}.hint{font-size:12px;color:#9eacc4;margin-top:8px}
-@media(max-width:650px){.fields{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}header{padding:22px}}
+:root {
+  color-scheme:dark;
+  --bg:#090807;
+  --surface:#211c18;
+  --border:#51402f;
+  --text:#edf3ff;
+  --muted:#b7a28a;
+  --gold:#f4bd59;
+  --green:#40d6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -20%,#46301f,transparent 52%),#090807;
+  color:var(--text);
+  font-family:"Trebuchet MS",Segoe UI,Arial,sans-serif
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+header{
+  padding:22px 5%;
+  border-bottom:3px solid #72502b;
+  background:linear-gradient(#211811,#120f0d);
+  box-shadow:0 5px 24px #0009
+}
+.top{
+  max-width:1450px;margin:auto;display:flex;
+  align-items:center;justify-content:space-between;gap:20px
+}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  height:46px;width:46px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#e7a84a,#8b4b22);
+  color:#241306;border:3px solid #f5d18a;
+  box-shadow:inset 0 0 0 2px #7b421f;
+  font-size:23px;font-weight:900
+}
+h1{font-size:21px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.live{
+  font-size:12px;color:#f3c56e;border:1px solid #75532c;
+  padding:8px 12px;background:#24190f
+}
+main{max-width:1450px;margin:30px auto;padding:0 25px}
+.intro{margin-bottom:24px}
+.intro h2{font-size:26px;margin:0 0 7px}
+.intro p{margin:0;color:var(--muted);font-size:14px}
+.eyebrow{
+  font-size:10px;letter-spacing:1.4px;color:#e9b65e;
+  font-weight:800;margin-bottom:8px
+}
+.tabs{display:flex;gap:9px;margin:24px 0}
+.tab{
+  padding:12px 18px;background:#211b17;
+  border:1px solid #57402b;color:var(--muted);
+  font-weight:650
+}
+.tab.active{
+  background:#68401f;color:white;border-color:#e0a34b;
+  box-shadow:inset 0 -3px #f4c16d
+}
+.layout{
+  display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);
+  gap:20px;align-items:start
+}
+.panel,.stat{
+  background:linear-gradient(145deg,#211c18,#151311);
+  border:2px solid #51402f;border-radius:5px;
+  box-shadow:inset 0 0 0 2px #0d0b09,0 7px 20px #0005
+}
+.panel{padding:21px;margin-bottom:18px;min-width:0}
+.panel h3{font-size:15px;margin:0 0 18px;color:#f2d5a2}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+label{display:block;color:#b5a28a;font-size:12px;margin:15px 0 7px}
+input,select,textarea{
+  width:100%;padding:11px 12px;background:#100e0c;
+  color:var(--text);border:1px solid #604a32;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:135px;resize:vertical;font:12px/1.6 Consolas,monospace}
+.grid-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.primary{
+  background:linear-gradient(#b97832,#75421f);color:white;
+  padding:12px 16px;border:2px solid #e7b45e;
+  box-shadow:inset 0 -3px #512d17;
+  font-weight:750;width:100%;margin-top:17px;text-transform:uppercase
+}
+.primary:hover{filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
+.workspace{min-width:0}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin-bottom:18px
+}
+.stat{padding:15px}
+.stat small{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:22px;margin-top:7px;overflow-wrap:anywhere}
+.stat .accent{color:var(--gold)}
+.visual{min-height:290px}
+.visual-area{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:#100e0c;border:3px solid #55412d;
+  padding:18px;min-height:270px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 35px #000c
+}
+.visual-area:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  z-index:2;opacity:.72;
+  background-image:
+    radial-gradient(3px 3px at 8% 78%,#ffbd63 45%,transparent 70%),
+    radial-gradient(2px 2px at 24% 36%,#f47b36 45%,transparent 70%),
+    radial-gradient(3px 3px at 72% 68%,#ffc56b 45%,transparent 70%),
+    radial-gradient(2px 2px at 91% 24%,#ff8b42 45%,transparent 70%),
+    radial-gradient(2px 2px at 54% 14%,#ffe0a0 45%,transparent 70%);
+  animation:emberDrift 5s ease-in-out infinite alternate
+}
+.visual-area:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(110deg,transparent 20%,#ffbd6310 48%,transparent 72%);
+  background-size:220% 100%;animation:torchSweep 6s linear infinite
+}
+.dungeon-stage{
+  width:100%;min-height:225px;position:relative;
+  padding:18px;z-index:1;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,#4a301c55,transparent 65%),
+    repeating-linear-gradient(0deg,transparent 0 31px,#ffffff08 32px),
+    repeating-linear-gradient(90deg,transparent 0 31px,#ffffff08 32px),
+    #17120f;
+  border:4px solid #5a422b;
+  outline:2px solid #0b0908;
+  box-shadow:inset 0 0 0 4px #211811,inset 0 0 35px #000
+}
+.dungeon-stage:before,.dungeon-stage:after{
+  content:"🔥";position:absolute;top:42px;font-size:19px;
+  z-index:4;pointer-events:none;
+  animation:torchFlicker .35s steps(2,end) infinite alternate;
+  filter:drop-shadow(0 0 8px #ff8a3d)
+}
+.dungeon-stage:before{left:8px}
+.dungeon-stage:after{right:8px;animation-delay:.17s}
+.dungeon-title{
+  display:flex;justify-content:space-between;gap:12px;
+  align-items:center;color:#f1c778;font-size:10px;
+  font-weight:900;letter-spacing:2px;margin:0 0 17px
+}
+.dungeon-title span:last-child{color:#a68b69;letter-spacing:1px}
+.rooms{
+  display:flex;align-items:center;justify-content:center;
+  gap:18px;flex-wrap:wrap;width:100%
+}
+.room{
+  width:132px;min-height:145px;flex:0 0 132px;
+  position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;
+  border:4px solid #705239;border-radius:2px;
+  background:repeating-linear-gradient(0deg,#30251c 0 13px,#3b2c20 14px 16px);
+  box-shadow:inset 0 0 0 3px #17100c,inset 0 -13px #120e0b,0 5px 0 #0b0908;
+  color:#f4dfba;transition:transform .18s,border-color .18s
+}
+.room.current{
+  border-color:#eab95c;
+  box-shadow:0 0 0 2px #7c4b21,0 0 24px #f6b64c55,inset 0 0 0 3px #17100c;
+  transform:translateY(-5px)
+}
+.room-icon{font-size:27px;filter:drop-shadow(0 3px 2px #000)}
+.room-name{font-size:12px;color:#f4d59d;font-weight:800}
+.room-state{font-size:9px;color:#b7a28a;letter-spacing:1px}
+.room-torch{
+  position:absolute;top:7px;left:8px;font-size:12px;
+  animation:torchFlicker .38s steps(2,end) infinite alternate;
+  filter:drop-shadow(0 0 7px #ff8b36)
+}
+.room-torch.right{left:auto;right:8px;animation-delay:.3s}
+.agent-tag{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  padding:3px 7px;background:#e9b657;color:#211306;
+  font-size:8px;font-weight:1000;white-space:nowrap;
+  border:2px solid #6f461e
+}
+.room-hero{
+  position:absolute;right:7px;bottom:7px;font-size:23px;
+  z-index:2;filter:drop-shadow(0 3px 0 #000);
+  animation:pixelWalk .42s steps(2,end) infinite
+}
+.grid-board{
+  display:grid;gap:4px;margin:auto;padding:10px;
+  background:#100d0b;border:4px solid #6b4d30;
+  box-shadow:inset 0 0 0 3px #251a12,0 5px 0 #080706
+}
+.cell{
+  aspect-ratio:1;min-width:0;width:100%;
+  display:grid;place-items:center;position:relative;
+  border:2px solid #51402d;
+  background:repeating-linear-gradient(0deg,#40352a 0 10px,#493a2b 11px 12px);
+  box-shadow:inset 0 0 0 2px #211811;
+  font-size:clamp(12px,1.7vw,21px);color:#f6d28c
+}
+.cell.obstacle{
+  background:repeating-linear-gradient(0deg,#49423b 0 9px,#625648 10px 12px);
+  color:#b9a58b;border-color:#81705b;
+  box-shadow:inset 0 0 0 2px #27211b
+}
+.cell.start{border:2px solid #82b36a;background:#263c27}
+.cell.goal{
+  border:2px solid #edc25f;background:#59401e;
+  box-shadow:0 0 12px #efbd5866;
+  animation:portalPulse 1.6s ease-in-out infinite
+}
+.cell.path{
+  background:#3d3022;border-color:#b1844a;
+  animation:pathGlow 2.4s ease-in-out infinite
+}
+.cell.current{
+  position:relative;z-index:3;
+  animation:pixelWalk .34s steps(2,end) infinite;
+  background:#78502a!important;color:#fff2c8!important;
+  border:2px solid #ffd36d!important;
+  box-shadow:0 0 18px #ffbd55aa,inset 0 0 0 2px #d18a37!important;
+  font-size:clamp(16px,2vw,24px)
+}
+.legend{
+  display:flex;flex-wrap:wrap;gap:15px;
+  margin-top:13px;color:#c0a98a;font-size:11px
+}
+.playback{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.playback button{
+  padding:9px 13px;background:#443326;color:white;border:1px solid #87603a
+}
+.playback button.play{background:#78501f;border-color:#e6b75e}
+.playback select{width:auto;padding:8px}
+.progress{height:6px;background:#38291d;overflow:hidden;margin-top:14px}
+.progress div{
+  height:100%;background:linear-gradient(90deg,#a8662e,#f3c56c);
+  width:0%;transition:width .2s
+}
+.step-label{font-size:11px;color:var(--muted);margin-top:9px}
+.result-message{
+  padding:13px;border:1px solid #557447;
+  background:#1d2b1a;color:#b8e39b;font-size:13px;line-height:1.6
+}
+.result-message.failed{background:#351d17;color:#ffb18c}
+pre{
+  background:#100d0b;border:1px solid #51402f;padding:15px;
+  max-height:390px;overflow:auto;color:#bcd0ed;
+  font:11px/1.6 Consolas,monospace;white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+footer{text-align:center;color:#8a7258;font-size:11px;padding:25px}
+
+@keyframes emberDrift{
+  0%{transform:translate(-5px,8px);opacity:.3}
+  50%{opacity:.9}
+  100%{transform:translate(8px,-10px);opacity:.55}
+}
+@keyframes torchSweep{
+  from{background-position:180% 0}
+  to{background-position:-80% 0}
+}
+@keyframes pixelWalk{
+  0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 2px 2px #000)}
+  50%{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 5px 5px #ffbd5577)}
+}
+@keyframes portalPulse{
+  0%,100%{box-shadow:0 0 8px #efbd5844}
+  50%{box-shadow:0 0 23px #efbd58cc}
+}
+@keyframes torchFlicker{
+  0%{filter:brightness(.8) drop-shadow(0 0 3px #ff8a3d);transform:scale(.94)}
+  100%{filter:brightness(1.35) drop-shadow(0 0 12px #ff9a42);transform:scale(1.1)}
+}
+@keyframes pathGlow{
+  0%,100%{filter:brightness(.9)}
+  50%{filter:brightness(1.35)}
+}
+.cell.current:after{
+  content:"";position:absolute;left:18%;right:18%;bottom:3px;
+  height:3px;background:#ffe29a;box-shadow:0 0 9px #ffc35c
+}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  header{padding:19px 16px}
+  .top{align-items:flex-start}
+  .live{font-size:10px}
+  main{padding:0 13px;margin:22px auto}
+  .intro h2{font-size:22px}
+  .panel{padding:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr}
+  .tab{padding:11px 7px;font-size:12px}
+  .grid-fields{grid-template-columns:1fr}
+  .room{width:105px;flex-basis:105px;min-height:128px}
+  .visual-area{padding:12px}
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat strong{font-size:19px}
+  .dungeon-stage{padding:10px}
+  .dungeon-title{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .visual-area:before,.visual-area:after,.cell.current,.cell.goal,
+  .cell.path,.room-hero,.room-torch,.dungeon-stage:before,
+  .dungeon-stage:after{animation:none!important}
+}
 </style>
 </head>
+
 <body>
 <header>
-<h1>Intelligent Agent Simulation System</h1>
-<p>Explore intelligent agent architectures, vacuum environments, and destination search.</p>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <h1>Intelligent Agent Simulation System</h1>
+        <div class="subtitle">Explore. Simulate. Understand intelligent agents.</div>
+      </div>
+    </div>
+    <div class="live">● SIMULATION ENGINE</div>
+  </div>
 </header>
-<main>
-<div class="tabs">
-<button id="vacuumTab" class="active" onclick="showPanel('vacuum')">Vacuum Agents</button>
-<button id="searchTab" onclick="showPanel('search')">Destination Search</button>
-</div>
 
-<section id="vacuumPanel" class="panel">
-<h2>Vacuum Cleaner Simulation</h2>
-<div class="fields">
-<div><label for="agent">Agent architecture</label>
-<select id="agent">
-<option value="simple">Simple Reflex</option>
-<option value="model">Model-Based Reflex</option>
-<option value="goal">Goal-Based</option>
-<option value="utility">Utility-Based</option>
-<option value="learning">Learning Agent (Q-Learning)</option>
-</select></div>
-<div><label for="maxSteps">Maximum steps</label><input id="maxSteps" type="number" min="1" value="100"></div>
-</div>
-<label for="vacuumJSON" style="margin-top:15px">Environment configuration (JSON)</label>
-<textarea id="vacuumJSON">{
+<main>
+  <div class="intro">
+    <div class="eyebrow">ARTIFICIAL INTELLIGENCE LAB</div>
+    <h2>Simulation Dashboard</h2>
+    <p>Experiment with intelligent agent architectures, vacuum environments and destination search algorithms.</p>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" id="vacuumTab" onclick="showPanel('vacuum')">◈ Vacuum Agents</button>
+    <button class="tab" id="searchTab" onclick="showPanel('search')">⌖ Destination Search</button>
+  </nav>
+
+  <section id="vacuumPanel">
+    <div class="layout">
+      <div class="panel">
+        <div class="eyebrow">CONFIGURATION 01</div>
+        <h3>Vacuum Environment</h3>
+        <label for="agent">Agent architecture</label>
+        <select id="agent">
+          <option value="simple">Simple Reflex Agent</option>
+          <option value="model">Model-Based Reflex Agent</option>
+          <option value="goal">Goal-Based Agent</option>
+          <option value="utility">Utility-Based Agent</option>
+          <option value="learning">Learning Agent (Q-Learning)</option>
+        </select>
+
+        <label for="maxSteps">Maximum simulation steps</label>
+        <input id="maxSteps" type="number" min="1" max="10000" value="100">
+
+        <label for="vacuumJSON">Environment configuration (JSON)</label>
+        <textarea id="vacuumJSON" spellcheck="false">{
   "dirt": {"A": true, "B": true, "C": false},
   "connections": {
     "A": {"right": "B"},
@@ -59,81 +374,425 @@ button:hover{background:#3868dd}.tabs button{background:#263650}.tabs button.act
   },
   "start_room": "A"
 }</textarea>
-<p class="hint">Set each room's dirt value to true or false. Connections use up, down, left, or right.</p>
-<div class="actions"><button onclick="runVacuum()">Run vacuum simulation</button><span id="vacuumStatus"></span></div>
-</section>
+        <p class="hint">Set room dirt to true or false. Connections use up, down, left or right.</p>
+        <button class="primary" id="vacuumRun" onclick="runVacuum()">▶ Run vacuum simulation</button>
+        <div class="status" id="vacuumStatus">Ready for simulation.</div>
+      </div>
 
-<section id="searchPanel" class="panel hidden">
-<h2>Destination Search Simulation</h2>
-<div class="fields">
-<div><label for="algorithm">Search algorithm</label>
-<select id="algorithm"><option value="bfs">Breadth-First Search (BFS)</option><option value="dfs">Depth-First Search (DFS)</option></select></div>
-<div><label for="dimensions">Grid dimensions</label><input id="dimensions" value="5,5"></div>
-<div><label for="start">Start position (x,y)</label><input id="start" value="0,0"></div>
-<div><label for="goal">Goal position (x,y)</label><input id="goal" value="4,4"></div>
-</div>
-<label for="obstacles" style="margin-top:15px">Obstacles (one x,y position per line)</label>
-<textarea id="obstacles">1,0
+      <div class="workspace">
+        <div class="stats">
+          <div class="stat"><small>Agent</small><strong id="metricAgent">—</strong></div>
+          <div class="stat"><small>Steps</small><strong id="metricSteps">—</strong></div>
+          <div class="stat"><small>Total reward</small><strong class="accent" id="metricReward">—</strong></div>
+          <div class="stat"><small>Completion</small><strong id="metricComplete">—</strong></div>
+        </div>
+
+        <div class="panel visual">
+          <div class="panel-head">
+            <h3>Environment Visualisation</h3>
+            <span class="hint" id="visualType">VACUUM WORLD</span>
+          </div>
+          <div class="visual-area" id="visualArea">
+            <div class="hint">Run a simulation to visualise the environment.</div>
+          </div>
+          <div class="legend">
+            <span>🤖 Agent</span><span>🟤 Dirty room</span>
+            <span>✨ Clean room</span><span>🔥 Dungeon torch</span>
+          </div>
+          <div class="playback">
+            <button onclick="previousStep()">◀ Back</button>
+            <button class="play" id="playButton" onclick="togglePlay()">▶ Play</button>
+            <button onclick="nextStep()">Next ▶</button>
+            <select id="speed" aria-label="Playback speed" onchange="changeSpeed()">
+              <option value="1200">1× speed</option>
+              <option value="600">2× speed</option>
+              <option value="300">4× speed</option>
+            </select>
+          </div>
+          <div class="progress"><div id="progressBar"></div></div>
+          <div class="step-label" id="stepLabel">No simulation loaded.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Simulation Outcome</h3>
+          <div class="result-message" id="summary">Run a simulation to view its outcome.</div>
+          <details style="margin-top:16px">
+            <summary class="hint" style="cursor:pointer">View detailed JSON response</summary>
+            <pre id="output">Waiting for a simulation...</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="searchPanel" class="hidden">
+    <div class="layout">
+      <div class="panel">
+        <div class="eyebrow">CONFIGURATION 02</div>
+        <h3>Destination Search</h3>
+        <label for="algorithm">Search algorithm</label>
+        <select id="algorithm">
+          <option value="bfs">Breadth-First Search (BFS)</option>
+          <option value="dfs">Depth-First Search (DFS)</option>
+        </select>
+
+        <div class="grid-fields">
+          <div><label for="dimensions">Grid dimensions (W,H)</label><input id="dimensions" value="5,5"></div>
+          <div><label for="start">Start position (x,y)</label><input id="start" value="0,0"></div>
+          <div><label for="goal">Goal position (x,y)</label><input id="goal" value="4,4"></div>
+        </div>
+
+        <label for="obstacles">Obstacles (one x,y per line)</label>
+        <textarea id="obstacles" style="min-height:100px">1,0
 1,1
 1,2</textarea>
-<div class="actions"><button onclick="runSearch()">Run destination search</button><span id="searchStatus"></span></div>
-</section>
+        <p class="hint">Coordinates start at (0,0). Obstacles block movement through a cell.</p>
+        <button class="primary" id="searchRun" onclick="runSearch()">⌖ Run destination search</button>
+        <div class="status" id="searchStatus">Ready for search.</div>
+      </div>
 
-<section class="panel">
-<h2>Simulation results</h2>
-<div id="metrics" class="metrics hidden">
-<div class="metric"><small>Agent / Algorithm</small><strong id="metricAgent">�</strong></div>
-<div class="metric"><small>Steps</small><strong id="metricSteps">�</strong></div>
-<div class="metric"><small>Total reward</small><strong id="metricReward">�</strong></div>
-</div>
-<div id="summary" class="hint">Run a simulation to view its results here.</div>
-<pre id="output">Waiting for a simulation...</pre>
-</section>
+      <div class="workspace">
+        <div class="stats">
+          <div class="stat"><small>Algorithm</small><strong id="searchMetricAgent">—</strong></div>
+          <div class="stat"><small>Path steps</small><strong id="searchMetricSteps">—</strong></div>
+          <div class="stat"><small>Total reward</small><strong class="accent" id="searchMetricReward">—</strong></div>
+          <div class="stat"><small>Destination</small><strong id="searchMetricComplete">—</strong></div>
+        </div>
+
+        <div class="panel visual">
+          <div class="panel-head">
+            <h3>Search Grid Visualisation</h3>
+            <span class="hint" id="gridDimensions">GRID WORLD</span>
+          </div>
+          <div class="visual-area" id="gridArea">
+            <div class="hint">Run BFS or DFS to visualise the search path.</div>
+          </div>
+          <div class="legend">
+            <span>🟩 Start</span><span>🟨 Goal</span>
+            <span>⬛ Obstacle</span><span>🟦 Path</span><span>🧙 Agent</span>
+          </div>
+          <div class="playback">
+            <button onclick="previousStep()">◀ Back</button>
+            <button class="play" id="searchPlayButton" onclick="togglePlay()">▶ Play</button>
+            <button onclick="nextStep()">Next ▶</button>
+            <select id="searchSpeed" aria-label="Playback speed" onchange="changeSpeed()">
+              <option value="1200">1× speed</option>
+              <option value="600">2× speed</option>
+              <option value="300">4× speed</option>
+            </select>
+          </div>
+          <div class="progress"><div id="searchProgressBar"></div></div>
+          <div class="step-label" id="searchStepLabel">No search loaded.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Search Outcome</h3>
+          <div class="result-message" id="searchSummary">Run a search to view its outcome.</div>
+          <details style="margin-top:16px">
+            <summary class="hint" style="cursor:pointer">View detailed JSON response</summary>
+            <pre id="searchOutput">Waiting for a simulation...</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>Intelligent Agent Simulation System · Powered by Go · Academic AI Project</footer>
+
 <script>
+let activeMode="vacuum";
+let currentResult=null;
+let currentStep=0;
+let timer=null;
+
 function showPanel(which){
- document.getElementById('vacuumPanel').classList.toggle('hidden',which!=='vacuum');
- document.getElementById('searchPanel').classList.toggle('hidden',which!=='search');
- document.getElementById('vacuumTab').classList.toggle('active',which==='vacuum');
- document.getElementById('searchTab').classList.toggle('active',which==='search');
+  stopPlay();
+  activeMode=which;
+  document.getElementById("vacuumPanel").classList.toggle("hidden",which!=="vacuum");
+  document.getElementById("searchPanel").classList.toggle("hidden",which!=="search");
+  document.getElementById("vacuumTab").classList.toggle("active",which==="vacuum");
+  document.getElementById("searchTab").classList.toggle("active",which==="search");
 }
+
 function position(value){
- const parts=value.split(',').map(v=>Number(v.trim()));
- if(parts.length!==2||parts.some(v=>!Number.isInteger(v)))throw new Error('Positions must use integer x,y values.');
- return {x:parts[0],y:parts[1]};
+  const parts=value.split(",").map(v=>Number(v.trim()));
+  if(parts.length!==2||parts.some(v=>!Number.isInteger(v))){
+    throw new Error("Positions must use integer x,y values.");
+  }
+  return {x:parts[0],y:parts[1]};
 }
-function displayResult(data){
- document.getElementById('metrics').classList.remove('hidden');
- document.getElementById('metricAgent').textContent=data.agent_name||data.algorithm||'�';
- document.getElementById('metricSteps').textContent=(data.steps||[]).length;
- document.getElementById('metricReward').textContent=data.total_reward;
- document.getElementById('summary').textContent=data.message+' Completed: '+data.completed+'. Successful: '+data.successful+'.';
- document.getElementById('output').textContent=JSON.stringify(data,null,2);
+
+async function post(path,payload,statusId,buttonId,mode){
+  const status=document.getElementById(statusId);
+  const button=document.getElementById(buttonId);
+  stopPlay();
+  status.textContent="Running simulation...";
+  button.disabled=true;
+  try{
+    const response=await fetch(path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Request failed");
+    currentResult=data;
+    currentStep=0;
+    if(mode==="vacuum")displayVacuum(data);
+    else displaySearch(data);
+    status.textContent="Simulation completed.";
+  }catch(error){
+    status.textContent="Error: "+error.message;
+    document.getElementById(mode==="vacuum"?"summary":"searchSummary").textContent=error.message;
+  }finally{
+    button.disabled=false;
+  }
 }
-async function post(path,payload,statusId){
- const status=document.getElementById(statusId);status.textContent='Running...';
- try{
-  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Request failed');
-  displayResult(data);status.textContent='Finished';
- }catch(error){status.textContent='Error';document.getElementById('summary').textContent=error.message;document.getElementById('output').textContent=error.message;}
-}
+
 function runVacuum(){
- try{
-  const config=JSON.parse(document.getElementById('vacuumJSON').value);
-  config.agent=document.getElementById('agent').value;
-  config.max_steps=Number(document.getElementById('maxSteps').value);
-  post('/api/vacuum/run',config,'vacuumStatus');
- }catch(error){document.getElementById('vacuumStatus').textContent=error.message;}
+  try{
+    const config=JSON.parse(document.getElementById("vacuumJSON").value);
+    config.agent=document.getElementById("agent").value;
+    config.max_steps=Number(document.getElementById("maxSteps").value);
+    if(!Number.isInteger(config.max_steps)||config.max_steps<1){
+      throw new Error("Maximum steps must be a positive integer.");
+    }
+    if(!config.dirt||!config.connections){
+      throw new Error("Configuration must include dirt and connections.");
+    }
+    post("/api/vacuum/run",config,"vacuumStatus","vacuumRun","vacuum");
+  }catch(error){
+    document.getElementById("vacuumStatus").textContent=error.message;
+  }
 }
+
 function runSearch(){
- try{
-  const dimensions=document.getElementById('dimensions').value.split(',').map(Number);
-  if(dimensions.length!==2||dimensions.some(v=>!Number.isInteger(v)))throw new Error('Dimensions must be width,height.');
-  const obstacles=document.getElementById('obstacles').value.split('\n').map(v=>v.trim()).filter(Boolean).map(position);
-  post('/api/search/run',{width:dimensions[0],height:dimensions[1],start:position(document.getElementById('start').value),goal:position(document.getElementById('goal').value),obstacles,algorithm:document.getElementById('algorithm').value},'searchStatus');
- }catch(error){document.getElementById('searchStatus').textContent=error.message;}
+  try{
+    const dimensions=document.getElementById("dimensions").value.split(",").map(v=>Number(v.trim()));
+    if(dimensions.length!==2||dimensions.some(v=>!Number.isInteger(v)||v<1)){
+      throw new Error("Dimensions must be positive integers: width,height.");
+    }
+    const obstacles=document.getElementById("obstacles").value
+      .split("\n").map(v=>v.trim()).filter(Boolean).map(position);
+    post("/api/search/run",{
+      width:dimensions[0],height:dimensions[1],
+      start:position(document.getElementById("start").value),
+      goal:position(document.getElementById("goal").value),
+      obstacles,
+      algorithm:document.getElementById("algorithm").value
+    },"searchStatus","searchRun","search");
+  }catch(error){
+    document.getElementById("searchStatus").textContent=error.message;
+  }
+}
+
+function displayVacuum(data){
+  document.getElementById("metricAgent").textContent=data.agent_name||"—";
+  document.getElementById("metricSteps").textContent=(data.steps||[]).length;
+  document.getElementById("metricReward").textContent=data.total_reward??"—";
+  document.getElementById("metricComplete").textContent=data.successful?"Successful":"Incomplete";
+  document.getElementById("summary").textContent=
+    (data.message||"Simulation finished.")+
+    " Completed: "+data.completed+". Successful: "+data.successful+".";
+  document.getElementById("summary").classList.toggle("failed",!data.successful);
+  document.getElementById("output").textContent=JSON.stringify(data,null,2);
+  document.getElementById("visualType").textContent=
+    "VACUUM WORLD · "+(data.steps||[]).length+" ACTIONS";
+  renderVacuum();
+}
+
+function renderVacuum(){
+  const steps=currentResult?.steps||[];
+  const step=steps[currentStep];
+  const observation=step?.observation?.vacuum;
+  const config=JSON.parse(document.getElementById("vacuumJSON").value);
+  const dirt=observation?.roomDirt||config.dirt||{};
+  const current=observation?.currentRoom||config.start_room;
+  const rooms=Object.keys(dirt);
+  const area=document.getElementById("visualArea");
+  area.innerHTML="";
+
+  const stage=document.createElement("div");
+  stage.className="dungeon-stage";
+  const title=document.createElement("div");
+  title.className="dungeon-title";
+  title.innerHTML="<span>⚔ THE FORGOTTEN CHAMBERS</span><span>FLOOR 01 · CLEANSE THE DUNGEON</span>";
+  stage.appendChild(title);
+
+  const container=document.createElement("div");
+  container.className="rooms";
+
+  rooms.forEach(name=>{
+    const dirty=!!dirt[name];
+    const isCurrent=name===current;
+    const room=document.createElement("div");
+    room.className="room"+(isCurrent?" current":"");
+    room.innerHTML=
+      '<span class="room-torch">🔥</span>'+
+      '<span class="room-torch right">🔥</span>'+
+      '<div class="room-icon">'+(dirty?"🟤":"✨")+'</div>'+
+      '<div class="room-name"></div>'+
+      '<div class="room-state">'+(dirty?"SLIME DETECTED":"CLEARED")+'</div>'+
+      (isCurrent?
+        '<span class="agent-tag">AGENT HERE</span>'+
+        '<span class="room-hero">🤖</span>':"");
+    room.querySelector(".room-name").textContent="Chamber "+name;
+    container.appendChild(room);
+  });
+
+  stage.appendChild(container);
+  area.appendChild(stage);
+  updatePlayback("vacuum");
+}
+
+function displaySearch(data){
+  document.getElementById("searchMetricAgent").textContent=data.algorithm||data.agent_name||"—";
+  document.getElementById("searchMetricSteps").textContent=(data.steps||[]).length;
+  document.getElementById("searchMetricReward").textContent=data.total_reward??"—";
+  document.getElementById("searchMetricComplete").textContent=data.successful?"Reached":"Not reached";
+  document.getElementById("searchSummary").textContent=
+    (data.message||"Search finished.")+
+    " Completed: "+data.completed+". Successful: "+data.successful+".";
+  document.getElementById("searchSummary").classList.toggle("failed",!data.successful);
+  document.getElementById("searchOutput").textContent=JSON.stringify(data,null,2);
+  renderGrid();
+}
+
+function renderGrid(){
+  const steps=currentResult?.steps||[];
+  const step=steps[currentStep];
+  const observation=step?.observation?.grid;
+  const width=observation?.width||Number(document.getElementById("dimensions").value.split(",")[0]);
+  const height=observation?.height||Number(document.getElementById("dimensions").value.split(",")[1]);
+  const start=observation?.start||position(document.getElementById("start").value);
+  const goal=observation?.goal||position(document.getElementById("goal").value);
+  const obstacles=observation?.obstacles||
+    document.getElementById("obstacles").value.split("\n").map(v=>v.trim()).filter(Boolean).map(position);
+  const current=observation?.position||(currentStep===0?start:null);
+  const visited=new Set();
+
+  steps.slice(0,currentStep+1).forEach(s=>{
+    const p=s.observation?.grid?.position;
+    if(p)visited.add(p.x+","+p.y);
+  });
+
+  const area=document.getElementById("gridArea");
+  area.innerHTML="";
+  const stage=document.createElement("div");
+  stage.className="dungeon-stage";
+
+  const title=document.createElement("div");
+  title.className="dungeon-title";
+  title.innerHTML="<span>⚔ THE SUNKEN MAZE</span><span>FIND THE EXIT · AVOID THE WALLS</span>";
+  stage.appendChild(title);
+
+  const board=document.createElement("div");
+  board.className="grid-board";
+  board.style.gridTemplateColumns="repeat("+width+",minmax(0,1fr))";
+  board.style.width="min(100%, "+(width*65)+"px)";
+
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      const key=x+","+y;
+      const isObstacle=obstacles.some(p=>p.x===x&&p.y===y);
+      const isStart=start.x===x&&start.y===y;
+      const isGoal=goal.x===x&&goal.y===y;
+      const isCurrent=current&&current.x===x&&current.y===y;
+      const cell=document.createElement("div");
+      cell.className="cell"+
+        (isObstacle?" obstacle":"")+
+        (isStart?" start":"")+
+        (isGoal?" goal":"")+
+        (visited.has(key)?" path":"")+
+        (isCurrent?" current":"");
+      cell.textContent=isObstacle?"▦":isCurrent?"🧙":isGoal?"🌀":isStart?"🚪":"";
+      cell.title="("+x+", "+y+")";
+      board.appendChild(cell);
+    }
+  }
+
+  stage.appendChild(board);
+  area.appendChild(stage);
+  document.getElementById("gridDimensions").textContent=width+" × "+height+" DUNGEON MAP";
+  updatePlayback("search");
+}
+
+function updatePlayback(mode){
+  const steps=currentResult?.steps||[];
+  const count=steps.length;
+  const isSearch=mode==="search";
+  const bar=document.getElementById(isSearch?"searchProgressBar":"progressBar");
+  const label=document.getElementById(isSearch?"searchStepLabel":"stepLabel");
+  const button=document.getElementById(isSearch?"searchPlayButton":"playButton");
+  const progress=count?((currentStep+1)/count)*100:0;
+  bar.style.width=progress+"%";
+  label.textContent=count?
+    "Step "+(currentStep+1)+" of "+count+
+    (steps[currentStep]?.action?
+      " · Action: "+steps[currentStep].action.type+
+      (steps[currentStep].action.direction?" "+steps[currentStep].action.direction:""):""):
+    "No actions recorded.";
+  button.textContent=timer?"Ⅱ Pause":"▶ Play";
+}
+
+function nextStep(){
+  if(!currentResult)return;
+  const count=currentResult.steps?.length||0;
+  if(currentStep<count-1)currentStep++;
+  else stopPlay();
+  redraw();
+}
+
+function previousStep(){
+  if(!currentResult)return;
+  stopPlay();
+  currentStep=Math.max(0,currentStep-1);
+  redraw();
+}
+
+function redraw(){
+  if(activeMode==="vacuum")renderVacuum();
+  else renderGrid();
+}
+
+function stopPlay(){
+  if(timer){clearInterval(timer);timer=null;}
+  const button=document.getElementById(
+    activeMode==="search"?"searchPlayButton":"playButton"
+  );
+  if(button)button.textContent="▶ Play";
+}
+
+function togglePlay(){
+  if(!currentResult)return;
+  if(timer){stopPlay();return;}
+  const count=currentResult.steps?.length||0;
+  if(!count)return;
+  if(currentStep>=count-1)currentStep=0;
+
+  const button=document.getElementById(
+    activeMode==="search"?"searchPlayButton":"playButton"
+  );
+  button.textContent="Ⅱ Pause";
+
+  const speed=document.getElementById(
+    activeMode==="search"?"searchSpeed":"speed"
+  );
+
+  timer=setInterval(()=>{
+    if(currentStep<count-1){
+      currentStep++;
+      redraw();
+    }else{
+      stopPlay();
+    }
+  },Number(speed.value));
+  redraw();
+}
+
+function changeSpeed(){
+  if(timer){stopPlay();togglePlay();}
 }
 </script>
 </body>
